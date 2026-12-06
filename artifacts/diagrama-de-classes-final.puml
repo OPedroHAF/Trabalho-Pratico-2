@@ -1,0 +1,128 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Usuario {
+  id: String
+  email: String
+  senhaHash: String
+  perfil: PerfilUsuario
+  perfilId: String
+}
+
+class Cliente {
+  id: String
+  nome: String
+  cpf: String
+  rg: String?
+  profissao: String
+  endereco: Endereco
+  rendimentos: List<Rendimento>
+}
+
+class Agente {
+  id: String
+  nome: String
+  cnpj: String
+  endereco: Endereco
+  tipo: TipoAgente
+}
+
+class Automovel {
+  id: String
+  marca: String
+  modelo: String
+  ano: int
+  placa: String
+  identificador: String
+  proprietarioTipo: TipoProprietario
+  proprietarioId: String
+}
+
+class PedidoAluguel {
+  id: String
+  clienteId: String
+  automovelId: String
+  dataInicio: LocalDate
+  dataFim: LocalDate
+  dataCriacao: LocalDateTime
+  status: StatusPedido
+  agenteResponsavelId: String?
+  contratoCreditoId: String?
+}
+
+class AvaliacaoFinanceira {
+  agenteId: String
+  dataAnalise: LocalDateTime
+  parecer: ParecerFinanceiro
+  justificativa: String
+}
+
+class ContratoCredito {
+  id: String
+  pedidoId: String
+  agenteBancoId: String
+  valorFinanciado: BigDecimal
+  prazoMeses: int
+  situacao: SituacaoCredito
+}
+
+class Endereco {
+  rua: String
+  numero: String
+  bairro: String
+  cidade: String
+  estado: String
+  cep: String
+}
+
+class Rendimento {
+  entidadeEmpregadora: String
+  valorRendimento: BigDecimal
+}
+
+enum PerfilUsuario {
+  CLIENTE
+  AGENTE
+  ADMIN
+}
+enum TipoAgente {
+  EMPRESA
+  BANCO
+}
+enum TipoProprietario {
+  CLIENTE
+  EMPRESA
+  BANCO
+}
+enum StatusPedido {
+  EM_ANALISE
+  APROVADO
+  REPROVADO
+  CANCELADO
+  CONTRATO_EM_EXECUCAO
+}
+enum ParecerFinanceiro {
+  APROVADO
+  REPROVADO
+}
+enum SituacaoCredito {
+  ATIVO
+  ENCERRADO
+  CANCELADO
+}
+
+Usuario "1" --> "0..1" Cliente : perfil
+Usuario "1" --> "0..1" Agente : perfil
+Cliente "1" --> "0..*" PedidoAluguel : solicita
+Automovel "1" --> "0..*" PedidoAluguel : solicitado em
+PedidoAluguel "1" *-- "0..1" AvaliacaoFinanceira
+Agente "1" --> "0..*" AvaliacaoFinanceira : realiza
+Agente "0..1" --> "0..*" PedidoAluguel : agente responsável
+PedidoAluguel "1" --> "0..1" ContratoCredito : associa
+Agente "1" --> "0..*" ContratoCredito : banco concedente
+Cliente "1" *-- "1" Endereco
+Agente "1" *-- "1" Endereco
+Cliente "1" *-- "0..3" Rendimento
+Automovel ..> Cliente : proprietário quando CLIENTE
+Automovel ..> Agente : proprietário quando EMPRESA ou BANCO
+@enduml

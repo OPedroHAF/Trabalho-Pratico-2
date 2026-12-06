@@ -1,10 +1,10 @@
 # Sistema Web de Aluguel de Automóveis
 
-Protótipo acadêmico desenvolvido com React, Spring Boot e MongoDB para gerenciar clientes e, futuramente, pedidos de aluguel.
+Aplicação web acadêmica desenvolvida com React, Spring Boot e MongoDB para gerenciar clientes, automóveis, pedidos de aluguel, avaliações financeiras e contratos de crédito.
 
 ## 🚧 Status do Projeto
 
-Em desenvolvimento. Atualmente, o sistema possui autenticação por perfil e operações CRUD de clientes.
+Protótipo funcional com autenticação por perfil e fluxos de clientes, automóveis, agentes, pedidos, avaliações e contratos de crédito.
 
 ---
 
@@ -12,6 +12,7 @@ Em desenvolvimento. Atualmente, o sistema possui autenticação por perfil e ope
 - [Links Úteis](#-links-úteis)
 - [Sobre o Projeto](#-sobre-o-projeto)
 - [Funcionalidades Principais](#-funcionalidades-principais)
+  - [Estados e regras dos pedidos](#estados-e-regras-dos-pedidos)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Arquitetura](#-arquitetura)
 - [Instalação e Execução](#-instalação-e-execução)
@@ -23,6 +24,7 @@ Em desenvolvimento. Atualmente, o sistema possui autenticação por perfil e ope
     - [Front-end (React)](#front-end-react)
     - [Back-end (Spring Boot)](#back-end-spring-boot)
   - [Configuração do MongoDB Atlas](#-configuração-do-mongodb-atlas)
+  - [Dados de exemplo](#dados-de-exemplo)
   - [Como Executar a Aplicação](#-como-executar-a-aplicação)
     - [Terminal 1: Back-end (Spring Boot)](#terminal-1-back-end-spring-boot)
     - [Terminal 2: Front-end (React, Vite)](#terminal-2-front-end-react-vite)
@@ -40,18 +42,17 @@ Em desenvolvimento. Atualmente, o sistema possui autenticação por perfil e ope
 
 ## 🔗 Links Úteis
 * Aplicação ainda sem publicação online; detalhes de execução local estão na seção **Instalação e Execução**.
-* [Diagrama de classes](./artifacts/Diagrama_de_classes.jpg) e [diagrama de pacotes](./artifacts/Diagrama_de_Pacotes.jpg).
+* Modelagem inicial: [diagrama de classes](./artifacts/Diagrama_de_classes.jpg) e [diagrama de pacotes](./artifacts/Diagrama_de_Pacotes.jpg).
+* Modelagem final: [casos de uso](./artifacts/diagrama-casos-de-uso.puml), [classes](./artifacts/diagrama-de-classes-final.puml), [pacotes](./artifacts/diagrama-de-pacotes-final.puml), [componentes](./artifacts/diagrama-de-componentes.puml), [histórias de usuário](./artifacts/historias-de-usuario.md) e [evolução dos diagramas](./artifacts/evolucao-modelagem.md).
 
 ---
 
 ## 📝 Sobre o Projeto
-Aplicação web acadêmica para apoiar o cadastro de clientes de um sistema de aluguel de automóveis. O protótipo atual implementa autenticação por perfil e gerenciamento de clientes, usando React, Spring Boot e MongoDB.
+Aplicação web acadêmica para apoiar a gestão de pedidos de aluguel de automóveis. O sistema usa React no frontend, Spring Boot em arquitetura MVC no backend e MongoDB para persistência.
 
-- Projeto acadêmico alinhado aos requisitos de gestão de clientes e pedidos de aluguel de automóveis.
-- Busca separar interface, regras de negócio e persistência de dados.
-
-
-O escopo atual é um incremento inicial e ainda não abrange o fluxo completo de pedidos de aluguel.
+- Há três perfis de acesso: cliente, agente e administrador. Agentes podem ser empresas ou bancos.
+- Clientes acompanham os próprios pedidos; agentes analisam pedidos; apenas agentes bancários concedem crédito.
+- A interface é organizada em componentes e fluxos separados por perfil.
 
 ---
 
@@ -59,11 +60,29 @@ O escopo atual é um incremento inicial e ainda não abrange o fluxo completo de
 
 - Cadastro e login de clientes, com senhas armazenadas usando hash.
 - Provisionamento de contas de agente protegido por chave configurada no backend.
-- CRUD de clientes e seus rendimentos, limitado a três vínculos por cliente.
+- CRUD de clientes e rendimentos, com limite de três vínculos por cliente.
+- CRUD de automóveis com proprietário identificado como cliente, empresa ou banco.
+- CRUD de agentes para administradores, incluindo criação de conta, dados de empresa ou banco e endereço.
+- Criação, consulta, edição em análise e cancelamento de pedidos próprios pelo cliente.
+- Consulta de pedidos pendentes e avaliação financeira por agentes, com parecer, justificativa, data e agente responsável.
+- Criação e manutenção de contratos de crédito por agentes bancários; o pedido associado passa a contrato em execução.
+- Consulta de status dos pedidos e dos contratos vinculados pelo cliente.
 - Sessão HTTP com proteção CSRF.
-- Clientes acessam somente o próprio perfil; agentes podem consultar e administrar clientes.
+- Restrições de acesso por perfil e preservação de registros históricos vinculados.
 
-Pedidos de aluguel, automóveis, avaliação financeira e contratos de crédito ainda não foram implementados.
+### Estados e regras dos pedidos
+
+| Estado | Significado |
+| :--- | :--- |
+| `EM_ANALISE` | Pedido enviado e aguardando avaliação de um agente. |
+| `APROVADO` | Pedido aprovado financeiramente. |
+| `REPROVADO` | Pedido recusado, com justificativa registrada. |
+| `CANCELADO` | Pedido cancelado pelo cliente. |
+| `CONTRATO_EM_EXECUCAO` | Pedido aprovado e confirmado para execução contratual; o crédito, quando existente, fica associado ao pedido. |
+
+O cliente só pode consultar e alterar pedidos próprios. A edição é permitida enquanto o pedido está em análise; o cancelamento é permitido enquanto está em análise ou aprovado. Somente agentes avaliam pedidos, e cada avaliação armazena agente, data, parecer e justificativa. Um pedido cancelado não pode ser avaliado nem colocado em execução. Pedidos ativos do mesmo automóvel não podem ocupar períodos sobrepostos.
+
+Contratos de crédito são opcionais, associados a um pedido aprovado e concedidos por um agente do tipo banco. O contrato registra valor financiado, prazo e situação.
 
 ---
 
@@ -95,9 +114,9 @@ Principais ferramentas e tecnologias utilizadas no projeto:
 
 ## 🏗 Arquitetura
 
-O backend segue MVC em camadas: controllers expõem a API REST, services aplicam regras de negócio, repositories persistem documentos no MongoDB e models representam os dados. DTOs definem os dados de entrada e saída, e a camada `security` gerencia autenticação e autorização. O React mantém a interface dividida em componentes e concentra chamadas HTTP em `services`.
+O backend segue MVC em camadas: controllers expõem a API REST, services aplicam regras de negócio, repositories persistem documentos no MongoDB e models representam os dados. DTOs definem entradas da API, e `security` controla autenticação e autorização. O frontend separa telas em componentes React e concentra chamadas HTTP na camada `services`.
 
-O fluxo principal é: componente React → serviço HTTP → controller → service → repository → MongoDB. Os diagramas de classes e pacotes estão em [`artifacts/Diagrama_de_classes.jpg`](./artifacts/Diagrama_de_classes.jpg) e [`artifacts/Diagrama_de_Pacotes.jpg`](./artifacts/Diagrama_de_Pacotes.jpg). Os demais diagramas UML exigidos ainda não estão incluídos.
+O fluxo principal é: componente React → serviço HTTP → controller → service → repository → MongoDB. Os diagramas iniciais foram preservados como evidência da modelagem inicial. Os diagramas finais de casos de uso, classes, pacotes e componentes, as histórias de usuário e o registro da evolução estão na pasta [`artifacts/`](./artifacts/).
 
 ---
 
@@ -127,7 +146,7 @@ O backend utiliza as seguintes variáveis de ambiente:
 | `ADMIN_EMAIL` | E-mail da conta administradora inicial. | `admin@exemplo.com` |
 | `ADMIN_PASSWORD` | Senha da conta administradora inicial (mínimo 12 caracteres). | Mínimo de 12 caracteres |
 
-A autenticação utiliza sessão HTTP e proteção CSRF. O cadastro público cria somente contas de cliente. Quando `ADMIN_EMAIL` e `ADMIN_PASSWORD` estão configurados, o backend cria a conta administradora na inicialização, disponível pela opção **Entrar**. A senha administrativa deve ter pelo menos 12 caracteres. Se a conta já existir, a inicialização não altera a senha armazenada. O cadastro de agentes requer `AGENT_REGISTRATION_KEY`, informada na opção **Cadastro de agente**. As senhas são armazenadas com hash; credenciais reais não fazem parte deste documento.
+A autenticação utiliza sessão HTTP e proteção CSRF. O cadastro público cria somente contas de cliente. Quando `ADMIN_EMAIL` e `ADMIN_PASSWORD` estão configurados, o backend cria a conta administradora na inicialização, disponível pela opção **Entrar**. A senha administrativa deve ter pelo menos 12 caracteres. Se a conta já existir, a inicialização não altera a senha armazenada. Administradores podem criar contas de agentes pela seção **Agentes**; o cadastro público opcional de agentes requer `AGENT_REGISTRATION_KEY`. As senhas são armazenadas com hash; credenciais reais não fazem parte deste documento.
 
 #### 2 Front-end (React, Vite)
 
@@ -177,6 +196,16 @@ cd ..
 O backend utiliza MongoDB. `MONGODB_URI` deve apontar para o cluster e incluir o nome do banco, por exemplo `aluguel_automoveis`. As coleções são criadas quando os primeiros documentos são salvos; não há migrações SQL.
 ---
 
+### Dados de exemplo
+
+Não há carga automática de dados. Para preparar uma demonstração:
+
+1. Configure a conta administradora inicial ou crie uma conta de cliente pela tela de cadastro.
+2. Entre como administrador e cadastre agentes, incluindo ao menos um agente bancário.
+3. Entre como agente ou administrador e cadastre automóveis com um proprietário existente.
+4. Entre como cliente e crie pedidos; use uma conta de agente para avaliá-los.
+5. Para demonstrar crédito, entre com a conta do agente bancário e crie um contrato para um pedido aprovado.
+
 ### ⚡ Como Executar a Aplicação
 A execução local em modo de desenvolvimento utiliza **dois terminais separados**.
 
@@ -218,7 +247,7 @@ Pastas e arquivos principais do projeto:
 ├── .gitignore                   # Arquivos ignorados pelo Git.
 ├── README.md                    # 📘 Documentação principal do projeto.
 ├── LICENSE                      # ⚖️ Licença do projeto.
-├── artifacts/                   # Diagramas de classes e pacotes.
+├── artifacts/                   # Modelagem inicial, final e histórias de usuário.
 │
 ├── /frontend                    # 📁 Aplicação React
 │   ├── src/components/          # Componentes React.
@@ -247,7 +276,13 @@ Pastas e arquivos principais do projeto:
 
 ## 🎥 Demonstração
 
-Capturas de tela e demonstração online ainda não estão disponíveis.
+A aplicação pode ser demonstrada localmente seguindo as instruções de execução. Ainda não há publicação em ambiente de produção nem capturas de tela neste repositório.
+
+## 📌 Funcionalidades pendentes e limitações conhecidas
+
+- O deploy em produção não está configurado; a aplicação é executada localmente para demonstração.
+- A interface usa a API de localidades do IBGE para carregar municípios, portanto esse recurso depende de conexão com a internet.
+- O frontend ainda não possui uma suíte de testes automatizados; a validação disponível inclui lint e build de produção.
 
 ---
 
@@ -263,7 +298,7 @@ Os testes automatizados do backend são executados a partir da pasta `backend`:
 
 ### Frontend
 
-O frontend ainda não possui testes automatizados. Os comandos de lint e build são:
+Os comandos de lint e build são:
 
 ```powershell
 cd frontend

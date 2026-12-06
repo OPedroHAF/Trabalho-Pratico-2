@@ -10,7 +10,7 @@ async function atualizarTokenCsrf() {
   tokenCsrf = dados.token
 }
 
-async function requisitar(url, opcoes = {}) {
+export async function requisitar(url, opcoes = {}) {
   const metodo = opcoes.method ?? 'GET'
   const headers = new Headers(opcoes.headers)
 
@@ -100,4 +100,93 @@ export function salvarCliente(cliente, id = '') {
 
 export function excluirCliente(id) {
   return requisitar(`/api/clientes/${id}`, { method: 'DELETE' })
+}
+
+export async function listarAgentes() {
+  return requisitar('/api/agentes')
+}
+
+export function buscarAgente(id) {
+  return requisitar(`/api/agentes/${id}`)
+}
+
+export function salvarAgente(agente, id = '', credenciais = {}) {
+  const editando = Boolean(id)
+  return requisitar(editando ? `/api/agentes/${id}` : '/api/agentes', {
+    method: editando ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(
+      editando ? agente : { ...credenciais, agente },
+    ),
+  })
+}
+
+export function excluirAgente(id) {
+  return requisitar(`/api/agentes/${id}`, { method: 'DELETE' })
+}
+
+export function listarAutomoveis() {
+  return requisitar('/api/automoveis')
+}
+
+export function salvarAutomovel(automovel, id = '') {
+  const editando = Boolean(id)
+  return requisitar(editando ? `/api/automoveis/${id}` : '/api/automoveis', {
+    method: editando ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(automovel),
+  })
+}
+
+export function excluirAutomovel(id) {
+  return requisitar(`/api/automoveis/${id}`, { method: 'DELETE' })
+}
+
+export function listarPedidos() {
+  return requisitar('/api/pedidos')
+}
+
+export function listarPedidosPendentes() {
+  return requisitar('/api/pedidos/pendentes')
+}
+
+export function salvarPedido(pedido, id = '') {
+  const editando = Boolean(id)
+  return requisitar(editando ? `/api/pedidos/${id}` : '/api/pedidos', {
+    method: editando ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(pedido),
+  })
+}
+
+export function cancelarPedido(id) {
+  return requisitar(`/api/pedidos/${id}/cancelar`, { method: 'POST' })
+}
+
+export function avaliarPedido(id, avaliacao) {
+  return requisitar(`/api/pedidos/${id}/avaliacao`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(avaliacao),
+  })
+}
+
+export function listarContratosCredito() {
+  return requisitar('/api/contratos-credito')
+}
+
+export function salvarContratoCredito(contrato, id = '') {
+  const editando = Boolean(id)
+  return requisitar(
+    editando ? `/api/contratos-credito/${id}` : '/api/contratos-credito',
+    {
+      method: editando ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(contrato),
+    },
+  )
+}
+
+export function excluirContratoCredito(id) {
+  return requisitar(`/api/contratos-credito/${id}`, { method: 'DELETE' })
 }

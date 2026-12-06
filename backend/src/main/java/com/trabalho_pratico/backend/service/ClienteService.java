@@ -10,6 +10,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.trabalho_pratico.backend.model.Cliente;
 import com.trabalho_pratico.backend.model.PerfilUsuario;
 import com.trabalho_pratico.backend.repository.ClienteRepository;
+import com.trabalho_pratico.backend.repository.AutomovelRepository;
+import com.trabalho_pratico.backend.repository.PedidoAluguelRepository;
 import com.trabalho_pratico.backend.repository.UsuarioRepository;
 import com.trabalho_pratico.backend.security.UsuarioPrincipal;
 
@@ -17,10 +19,18 @@ import com.trabalho_pratico.backend.security.UsuarioPrincipal;
 public class ClienteService {
 	private final ClienteRepository repository;
 	private final UsuarioRepository usuarioRepository;
+	private final AutomovelRepository automovelRepository;
+	private final PedidoAluguelRepository pedidoRepository;
 
-	public ClienteService(ClienteRepository repository, UsuarioRepository usuarioRepository) {
+	public ClienteService(
+			ClienteRepository repository,
+			UsuarioRepository usuarioRepository,
+			AutomovelRepository automovelRepository,
+			PedidoAluguelRepository pedidoRepository) {
 		this.repository = repository;
 		this.usuarioRepository = usuarioRepository;
+		this.automovelRepository = automovelRepository;
+		this.pedidoRepository = pedidoRepository;
 	}
 
 	public List<Cliente> listar(UsuarioPrincipal usuario) {
@@ -70,6 +80,14 @@ public class ClienteService {
 	@Transactional
 	public void excluir(String id, UsuarioPrincipal usuario) {
 		buscarPorId(id, usuario);
+		if (pedidoRepository.existsByClienteId(id)
+				|| automovelRepository.existsByProprietarioTipoAndProprietarioId(
+						com.trabalho_pratico.backend.model.TipoProprietario.CLIENTE,
+						id)) {
+			throw new ResponseStatusException(
+					HttpStatus.CONFLICT,
+					"Não é possível excluir um cliente associado a pedidos ou automóveis.");
+		}
 		repository.deleteById(id);
 		usuarioRepository.deleteByPerfilIdAndPerfil(id, PerfilUsuario.CLIENTE);
 	}

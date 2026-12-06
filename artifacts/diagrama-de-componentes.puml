@@ -1,0 +1,25 @@
+@startuml
+skinparam componentStyle rectangle
+
+actor Cliente
+actor Agente
+actor Administrador
+
+component "Interface React\n(App e componentes por fluxo)" as frontend
+component "Serviços HTTP\n(sessão e proteção CSRF)" as apiClient
+component "API REST\nSpring Boot Controllers" as api
+component "Regras de negócio\nServices" as services
+component "Persistência\nSpring Data MongoDB" as persistence
+database "MongoDB" as mongodb
+cloud "API de localidades IBGE" as ibge
+
+Cliente --> frontend
+Agente --> frontend
+Administrador --> frontend
+frontend --> apiClient
+frontend --> ibge : localidades
+apiClient --> api : JSON /api
+api --> services
+services --> persistence
+persistence --> mongodb
+@enduml

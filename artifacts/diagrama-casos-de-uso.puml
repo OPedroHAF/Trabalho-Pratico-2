@@ -1,0 +1,54 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor Cliente
+actor Agente
+actor "Agente bancário" as Banco
+actor Administrador
+Banco --|> Agente
+
+rectangle "Sistema de Aluguel de Automóveis" {
+  usecase "Cadastrar-se e entrar" as UCAuth
+  usecase "Manter próprio cadastro" as UCPerfil
+  usecase "Consultar automóveis" as UCAutos
+  usecase "Criar pedido de aluguel" as UCCriarPedido
+  usecase "Consultar histórico e status" as UCConsultarPedido
+  usecase "Editar pedido em análise" as UCEditarPedido
+  usecase "Cancelar pedido" as UCCancelarPedido
+  usecase "Consultar pedidos pendentes" as UCPendentes
+  usecase "Avaliar pedido" as UCAvaliar
+  usecase "Manter automóveis" as UCManterAutos
+  usecase "Manter clientes" as UCManterClientes
+  usecase "Manter agentes" as UCManterAgentes
+  usecase "Consultar contratos de crédito" as UCConsultarCredito
+  usecase "Conceder contrato de crédito" as UCCriarCredito
+  usecase "Atualizar ou excluir contrato" as UCManterCredito
+}
+
+Cliente --> UCAuth
+Cliente --> UCPerfil
+Cliente --> UCAutos
+Cliente --> UCCriarPedido
+Cliente --> UCConsultarPedido
+Cliente --> UCEditarPedido
+Cliente --> UCCancelarPedido
+Cliente --> UCConsultarCredito
+
+Agente --> UCAuth
+Agente --> UCPendentes
+Agente --> UCAvaliar
+Agente --> UCManterAutos
+Agente --> UCManterClientes
+
+Banco --> UCConsultarCredito
+Banco --> UCCriarCredito
+Banco --> UCManterCredito
+
+Administrador --> UCAuth
+Administrador --> UCManterClientes
+Administrador --> UCManterAutos
+Administrador --> UCManterAgentes
+Administrador --> UCConsultarCredito
+Administrador --> UCManterCredito
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+skinparam packageStyle rectangle
+
+package "Frontend React" {
+  package "components" as components
+  package "services HTTP" as http
+  components --> http
+}
+
+package "Backend Spring Boot MVC" {
+  package "controller" as controller
+  package "service" as service
+  package "repository" as repository
+  package "model e DTO" as domain
+  package "security" as security
+
+  controller --> service
+  controller --> domain
+  service --> repository
+  service --> domain
+  repository --> domain
+  controller --> security
+  service --> security
+}
+
+database MongoDB
+cloud "API de localidades IBGE" as ibge
+
+http --> controller : /api
+repository --> MongoDB
+components --> ibge : estados e municípios
+@enduml

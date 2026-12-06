@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
+import AgentesPainel from './components/AgentesPainel.jsx'
 import Autenticacao from './components/Autenticacao.jsx'
+import AvaliacoesAgentePainel from './components/AvaliacoesAgentePainel.jsx'
+import AutomoveisPainel from './components/AutomoveisPainel.jsx'
 import ClienteForm from './components/ClienteForm.jsx'
 import ClienteList from './components/ClienteList.jsx'
+import ContratosCreditoPainel from './components/ContratosCreditoPainel.jsx'
+import PedidosClientePainel from './components/PedidosClientePainel.jsx'
 import { somenteDigitos } from './utils/entradaNumerica.js'
 import {
+  buscarAgente,
   entrar,
   excluirCliente,
   listarClientes,
@@ -53,6 +59,8 @@ function App() {
   const [formulario, setFormulario] = useState(novoFormularioCliente)
   const [credenciais, setCredenciais] = useState({ email: '', senha: '' })
   const [usuario, setUsuario] = useState(null)
+  const [tipoAgente, setTipoAgente] = useState('')
+  const [pagina, setPagina] = useState('clientes')
   const [clientes, setClientes] = useState([])
   const [verificandoSessao, setVerificandoSessao] = useState(true)
   const [carregandoClientes, setCarregandoClientes] = useState(false)
@@ -88,9 +96,16 @@ function App() {
     setErro('')
     setCarregandoClientes(true)
     try {
-      const dados = await listarClientes()
+      const [dados, agente] = await Promise.all([
+        listarClientes(),
+        usuarioAtual.perfil === 'AGENTE'
+          ? buscarAgente(usuarioAtual.perfilId)
+          : Promise.resolve(null),
+      ])
       if (!estaAtivo()) return
       setClientes(dados)
+      setTipoAgente(agente?.tipo ?? '')
+      setPagina(usuarioAtual.perfil === 'CLIENTE' ? 'perfil' : 'clientes')
       if (usuarioAtual.perfil === 'CLIENTE' && dados.length > 0) {
         const cliente = dados[0]
         setEditandoId(cliente.id)
@@ -240,7 +255,9 @@ function App() {
       if (usuario.perfil === 'CLIENTE') {
         await sair()
         setUsuario(null)
+        setTipoAgente('')
         setClientes([])
+        setPagina('clientes')
         setEditandoId('')
         setFormulario(novoFormularioCliente())
       } else {
@@ -260,7 +277,9 @@ function App() {
     try {
       await sair()
       setUsuario(null)
+      setTipoAgente('')
       setClientes([])
+      setPagina('clientes')
       setEditandoId('')
       setFormulario(novoFormularioCliente())
     } catch (error) {
@@ -294,11 +313,37 @@ function App() {
     )
   }
 
+  const paginas = usuario.perfil === 'CLIENTE'
+    ? [
+        { id: 'perfil', titulo: 'Meu cadastro' },
+        { id: 'pedidos', titulo: 'Meus pedidos' },
+        { id: 'contratos', titulo: 'Crédito' },
+      ]
+    : [
+        { id: 'clientes', titulo: 'Clientes' },
+        { id: 'automoveis', titulo: 'Automóveis' },
+        ...(usuario.perfil === 'ADMIN'
+          ? [{ id: 'agentes', titulo: 'Agentes' }]
+          : [{ id: 'avaliacoes', titulo: 'Avaliações' }]),
+        ...((usuario.perfil === 'ADMIN' || tipoAgente === 'BANCO')
+          ? [{ id: 'contratos', titulo: 'Crédito' }]
+          : []),
+      ]
+  const titulosPagina = {
+    perfil: 'Meu cadastro',
+    pedidos: 'Pedidos de aluguel',
+    clientes: 'Clientes',
+    automoveis: 'Automóveis',
+    agentes: 'Agentes',
+    avaliacoes: 'Avaliação financeira',
+    contratos: 'Contratos de crédito',
+  }
+
   return (
     <main className="app">
       <header className="cabecalho">
         <p className="sobretitulo">Aluguel de automóveis</p>
-        <h1>{usuario.perfil === 'CLIENTE' ? 'Meu cadastro' : 'Clientes'}</h1>
+        <h1>{titulosPagina[pagina] ?? 'Aluguel de automóveis'}</h1>
         <p>
           Conta: {usuario.email} ·{' '}
           {{
@@ -312,22 +357,50 @@ function App() {
         </button>
       </header>
 
-      {usuario.perfil !== 'CLIENTE' && (
-        <ClienteForm
-          formulario={formulario}
-          editando={Boolean(editandoId)}
-          salvando={salvando}
-          erro={erro}
-          aviso={aviso}
-          onSubmit={salvar}
-          onChange={atualizarCampo}
-          onEnderecoChange={atualizarEndereco}
-          onRendimentoChange={atualizarRendimento}
-          onCancel={cancelarEdicao}
-        />
+      <nav className="navegacao-principal" aria-label="Seções do sistema">
+        {paginas.map((item) => (
+          <button
+            aria-current={pagina === item.id ? 'page' : undefined}
+            className={pagina === item.id ? 'selecionado' : ''}
+            key={item.id}
+            type="button"
+            onClick={() => {
+              setPagina(item.id)
+              setErro('')
+              setAviso('')
+            }}
+          >
+            {item.titulo}
+          </button>
+        ))}
+      </nav>
+
+      {pagina === 'clientes' && usuario.perfil !== 'CLIENTE' && (
+        <>
+          <ClienteForm
+            formulario={formulario}
+            editando={Boolean(editandoId)}
+            salvando={salvando}
+            erro={erro}
+            aviso={aviso}
+            onSubmit={salvar}
+            onChange={atualizarCampo}
+            onEnderecoChange={atualizarEndereco}
+            onRendimentoChange={atualizarRendimento}
+            onCancel={cancelarEdicao}
+          />
+          <ClienteList
+            clientes={clientes}
+            carregando={carregandoClientes}
+            removendoId={removendoId}
+            podeExcluir
+            onEdit={iniciarEdicao}
+            onDelete={excluir}
+          />
+        </>
       )}
 
-      {usuario.perfil === 'CLIENTE' && (
+      {pagina === 'perfil' && usuario.perfil === 'CLIENTE' && (
         <ClienteForm
           formulario={formulario}
           editando
@@ -344,14 +417,16 @@ function App() {
         />
       )}
 
-      <ClienteList
-        clientes={clientes}
-        carregando={carregandoClientes}
-        removendoId={removendoId}
-        podeExcluir
-        onEdit={iniciarEdicao}
-        onDelete={excluir}
-      />
+      {pagina === 'pedidos' && usuario.perfil === 'CLIENTE' && <PedidosClientePainel />}
+      {pagina === 'automoveis' && usuario.perfil !== 'CLIENTE' && <AutomoveisPainel />}
+      {pagina === 'agentes' && usuario.perfil === 'ADMIN' && <AgentesPainel />}
+      {pagina === 'avaliacoes' && usuario.perfil === 'AGENTE' && <AvaliacoesAgentePainel />}
+      {pagina === 'contratos' && (
+        <ContratosCreditoPainel
+          administrador={usuario.perfil === 'ADMIN'}
+          podeConceder={usuario.perfil === 'AGENTE' && tipoAgente === 'BANCO'}
+        />
+      )}
     </main>
   )
 }
