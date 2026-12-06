@@ -1,7 +1,9 @@
 package com.trabalho_pratico.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -46,6 +48,25 @@ class ClienteServiceSecurityTests {
 
 		assertEquals(HttpStatus.FORBIDDEN, erro.getStatusCode());
 		verify(clienteRepository, never()).save(cliente(null));
+	}
+
+	@Test
+	void administradorPodeConsultarEAdministrarClientes() {
+		UsuarioPrincipal administrador = new UsuarioPrincipal(
+				"admin-id",
+				"admin@example.com",
+				"hash",
+				PerfilUsuario.ADMIN,
+				null);
+		Cliente cliente = cliente("cliente-1");
+		when(clienteRepository.findAll()).thenReturn(java.util.List.of(cliente));
+		when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+
+		assertEquals(java.util.List.of(cliente), service.listar(administrador));
+		Cliente criado = service.criar(cliente(null), administrador);
+		assertNull(criado.id());
+		assertEquals(cliente.nome(), criado.nome());
+		verify(clienteRepository).save(any(Cliente.class));
 	}
 
 	private Cliente cliente(String id) {

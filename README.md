@@ -39,7 +39,7 @@ Em desenvolvimento. Atualmente, o sistema possui autenticação por perfil e ope
 ---
 
 ## 🔗 Links Úteis
-* O sistema ainda não possui uma versão publicada; siga as instruções de execução local abaixo.
+* Aplicação ainda sem publicação online; detalhes de execução local estão na seção **Instalação e Execução**.
 * [Diagrama de classes](./artifacts/Diagrama_de_classes.jpg) e [diagrama de pacotes](./artifacts/Diagrama_de_Pacotes.jpg).
 
 ---
@@ -97,14 +97,13 @@ Principais ferramentas e tecnologias utilizadas no projeto:
 
 O backend segue MVC em camadas: controllers expõem a API REST, services aplicam regras de negócio, repositories persistem documentos no MongoDB e models representam os dados. DTOs definem os dados de entrada e saída, e a camada `security` gerencia autenticação e autorização. O React mantém a interface dividida em componentes e concentra chamadas HTTP em `services`.
 
-O fluxo principal é: componente React → serviço HTTP → controller → service → repository → MongoDB. Os diagramas de classes e pacotes estão em [`artifacts/Diagrama_de_classes.jpg`](./artifacts/Diagrama_de_classes.jpg) e [`artifacts/Diagrama_de_Pacotes.jpg`](./artifacts/Diagrama_de_Pacotes.jpg). Devem ser revisados conforme o sistema evoluir; os demais diagramas UML exigidos ainda precisam ser incluídos.
+O fluxo principal é: componente React → serviço HTTP → controller → service → repository → MongoDB. Os diagramas de classes e pacotes estão em [`artifacts/Diagrama_de_classes.jpg`](./artifacts/Diagrama_de_classes.jpg) e [`artifacts/Diagrama_de_Pacotes.jpg`](./artifacts/Diagrama_de_Pacotes.jpg). Os demais diagramas UML exigidos ainda não estão incluídos.
 
 ---
 
 ## 🔧 Instalação e Execução
 
 ### Pré-requisitos
-Certifique-se de que o usuário tenha o ambiente configurado.
 
 * **Java JDK:** Versão **17** ou superior (Necessário para o **Back-end Spring Boot**)
 * **Node.js:** Versão LTS compatível com Vite 8
@@ -115,18 +114,20 @@ Certifique-se de que o usuário tenha o ambiente configurado.
 
 ### 🔑 Variáveis de Ambiente
 
-Crie arquivos `.env` específicos e/ou configure as variáveis de ambiente no seu sistema para cada parte da aplicação.
+As configurações podem ser fornecidas por arquivos locais de ambiente ou por variáveis definidas no sistema.
 
 #### 1 Back-end (Spring Boot)
 
-Crie `backend/.env` (não o versione) com as configurações abaixo:
+O backend utiliza as seguintes variáveis de ambiente:
 
 | Variável | Descrição | Exemplo |
 | :--- | :--- | :--- |
 | `MONGODB_URI` | URI completa de conexão com o MongoDB Atlas, incluindo o nome do banco. | `mongodb+srv://usuario:senha@cluster.mongodb.net/aluguel_automoveis?...` |
 | `AGENT_REGISTRATION_KEY` | Chave privada exigida para provisionar contas de agente. | `uma-chave-longa-e-privada` |
+| `ADMIN_EMAIL` | E-mail da conta administradora inicial. | `admin@exemplo.com` |
+| `ADMIN_PASSWORD` | Senha da conta administradora inicial (mínimo 12 caracteres). | Mínimo de 12 caracteres |
 
-A autenticação usa sessão HTTP e proteção CSRF. O cadastro público cria somente contas de cliente. Para provisionar um agente, configure `AGENT_REGISTRATION_KEY` e informe essa chave na opção **Provisionar agente**. As senhas são armazenadas com hash; nunca coloque credenciais reais no README ou no GitHub.
+A autenticação utiliza sessão HTTP e proteção CSRF. O cadastro público cria somente contas de cliente. Quando `ADMIN_EMAIL` e `ADMIN_PASSWORD` estão configurados, o backend cria a conta administradora na inicialização, disponível pela opção **Entrar**. A senha administrativa deve ter pelo menos 12 caracteres. Se a conta já existir, a inicialização não altera a senha armazenada. O cadastro de agentes requer `AGENT_REGISTRATION_KEY`, informada na opção **Cadastro de agente**. As senhas são armazenadas com hash; credenciais reais não fazem parte deste documento.
 
 #### 2 Front-end (React, Vite)
 
@@ -136,22 +137,22 @@ As cidades são carregadas da API de localidades do IBGE após a seleção do es
 
 ### 📦 Instalação de Dependências
 
-Clone o repositório e instale as dependências.
+Clonagem do repositório e instalação das dependências:
 
-1.  **Clone o Repositório:**
+1.  **Clonagem do Repositório:**
 
 ```bash
 git clone https://github.com/OPedroHAF/Trabalho-Pratico-2.git
 cd Trabalho-Pratico-2
 ```
 
-2.  **Instale as Dependências (Monorepo):**
+2.  **Instalação das Dependências:**
 
-Instale as dependências do frontend com npm. O Maven Wrapper do backend baixa/resolve as dependências automaticamente.
+As dependências do frontend são instaladas com npm. O Maven Wrapper baixa as dependências do backend automaticamente.
 
 #### Front-end (React)
 
-Acesse a pasta do Front-end e instale as dependências do Node.js:
+Comando para instalar as dependências do frontend:
 
 ```bash
 cd frontend
@@ -161,7 +162,7 @@ cd ..
 
 #### Back-end (Spring Boot)
 
-O backend usa Maven. No Windows, execute:
+Comando para executar os testes do backend no Windows:
 
 ```powershell
 cd backend
@@ -173,17 +174,15 @@ cd ..
 
 ### 💾 Configuração do MongoDB Atlas
 
-O backend usa MongoDB. Crie `backend/.env` com `MONGODB_URI` apontando para o cluster e incluindo o nome do banco, por exemplo `aluguel_automoveis`. As coleções do MongoDB são criadas quando os primeiros documentos são salvos; não há migrações SQL.
-
-Não versione o `.env` nem compartilhe a URI, pois ela contém credenciais.
+O backend utiliza MongoDB. `MONGODB_URI` deve apontar para o cluster e incluir o nome do banco, por exemplo `aluguel_automoveis`. As coleções são criadas quando os primeiros documentos são salvos; não há migrações SQL.
 ---
 
 ### ⚡ Como Executar a Aplicação
-Execute a aplicação em modo de desenvolvimento em **dois terminais separados**.
+A execução local em modo de desenvolvimento utiliza **dois terminais separados**.
 
 #### Terminal 1: Back-end (Spring Boot)
 
-Inicie a API Spring Boot. Ela se conectará ao MongoDB usando `MONGODB_URI` definido em `backend/.env`.
+Comando de inicialização da API Spring Boot, conectada ao MongoDB pela variável `MONGODB_URI`:
 
 ```powershell
 cd backend
@@ -195,7 +194,7 @@ cd backend
 
 #### Terminal 2: Front-end (React, Vite)
 
-Inicie o servidor de desenvolvimento do Front-end.
+Comando de inicialização do servidor de desenvolvimento do frontend:
 
 ```bash
 cd frontend
@@ -206,7 +205,7 @@ npm run dev
 ---
 
 ## 🚀 Deploy
-O deploy ainda não está configurado. Para produção, será necessário hospedar o backend e frontend e configurar a comunicação entre eles, além de definir `MONGODB_URI` e `AGENT_REGISTRATION_KEY` como variáveis seguras no provedor.
+O deploy em produção ainda não está configurado. A publicação requer hospedagem do backend e frontend, configuração da comunicação entre eles e definição de `MONGODB_URI`, `AGENT_REGISTRATION_KEY`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no ambiente de execução.
 
 ---
 
@@ -248,7 +247,7 @@ Pastas e arquivos principais do projeto:
 
 ## 🎥 Demonstração
 
-Ainda não há capturas de tela versionadas nem uma demonstração online. Para executar e testar a interface, siga as instruções locais em **Instalação e Execução**.
+Capturas de tela e demonstração online ainda não estão disponíveis.
 
 ---
 
@@ -256,7 +255,7 @@ Ainda não há capturas de tela versionadas nem uma demonstração online. Para 
 
 ### Backend
 
-Execute os testes automatizados do backend a partir da pasta `backend`:
+Os testes automatizados do backend são executados a partir da pasta `backend`:
 
 ```powershell
 .\mvnw.cmd test
@@ -264,7 +263,7 @@ Execute os testes automatizados do backend a partir da pasta `backend`:
 
 ### Frontend
 
-O frontend ainda não possui testes automatizados. Para verificar estilo e build:
+O frontend ainda não possui testes automatizados. Os comandos de lint e build são:
 
 ```powershell
 cd frontend
@@ -286,26 +285,18 @@ npm run build
 
 ## 👥 Autores
 
-Preencha esta seção com os nomes e perfis dos integrantes do grupo.
+Projeto desenvolvido individualmente por [OPedroHAF](https://github.com/OPedroHAF).
 
 ---
 
 ## 🤝 Contribuição
 
-Para contribuir, crie uma branch para a alteração, implemente e teste a mudança e abra um Pull Request.
-
-1.  Faça um `fork` do projeto.
-2.  Crie uma branch para sua feature (`git checkout -b feature/minha-feature`).
-3. Commit suas mudanças (`git commit -m 'feat: Adiciona nova funcionalidade X'`). **(Utilize [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/))**
-4.  Faça o `push` para a branch (`git push origin feature/minha-feature`).
-5.  Abra um **Pull Request (PR)**.
+Contribuições externas são organizadas em branches dedicadas e submetidas por Pull Request. O histórico do projeto adota o padrão [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
 ---
 
 ## 🙏 Agradecimentos
-Em ambiente acadêmico, citar fontes e inspirações é crucial (integridade acadêmica). Em ambiente profissional, mostra humildade e conexão com a comunidade.
-
-Gostaria de agradecer aos seguintes canais e pessoas que foram fundamentais para o desenvolvimento deste projeto:
+Pessoas e instituições reconhecidas pelo apoio e pelos materiais de referência:
 
 * [**Engenharia de Software PUC Minas**](https://www.instagram.com/engsoftwarepucminas/) - Pelo apoio institucional, estrutura acadêmica e fomento à inovação e boas práticas de engenharia.
 * [**Prof. Dr. João Paulo Aramuni**](https://github.com/joaopauloaramuni) - Pelos valiosos ensinamentos sobre **Arquitetura de Software** e **Padrões de Projeto**.
@@ -317,6 +308,6 @@ Gostaria de agradecer aos seguintes canais e pessoas que foram fundamentais para
 
 ## 📄 Licença
 
-Consulte o arquivo [`LICENSE`](./LICENSE) para os termos de uso.
+Os termos de uso e distribuição estão definidos no arquivo [`LICENSE`](./LICENSE).
 
 ---

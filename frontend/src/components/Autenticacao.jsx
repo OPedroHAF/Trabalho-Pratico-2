@@ -70,7 +70,7 @@ function Autenticacao({
   }
 
   return (
-    <main className="app">
+    <main className="app app-autenticacao">
       <header className="cabecalho">
         <p className="sobretitulo">Aluguel de automóveis</p>
         <h1>Acesse sua conta</h1>

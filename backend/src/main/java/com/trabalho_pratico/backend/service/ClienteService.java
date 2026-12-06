@@ -24,7 +24,7 @@ public class ClienteService {
 	}
 
 	public List<Cliente> listar(UsuarioPrincipal usuario) {
-		if (usuario.perfil() == PerfilUsuario.AGENTE) {
+		if (usuario.perfil() != PerfilUsuario.CLIENTE) {
 			return repository.findAll();
 		}
 		if (usuario.perfilId() == null) {
@@ -75,14 +75,16 @@ public class ClienteService {
 	}
 
 	private void verificarAcesso(Cliente cliente, UsuarioPrincipal usuario) {
-		if (usuario.perfil() != PerfilUsuario.AGENTE && !cliente.id().equals(usuario.perfilId())) {
+		if (usuario.perfil() == PerfilUsuario.CLIENTE && !cliente.id().equals(usuario.perfilId())) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não pode acessar este cliente.");
 		}
 	}
 
 	private void verificarPerfilAgente(UsuarioPrincipal usuario) {
-		if (usuario.perfil() != PerfilUsuario.AGENTE) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Operação permitida apenas para agentes.");
+		if (usuario.perfil() == PerfilUsuario.CLIENTE) {
+			throw new ResponseStatusException(
+					HttpStatus.FORBIDDEN,
+					"Operação permitida apenas para agentes ou administradores.");
 		}
 	}
 }

@@ -298,17 +298,21 @@ function App() {
     <main className="app">
       <header className="cabecalho">
         <p className="sobretitulo">Aluguel de automóveis</p>
-        <h1>{usuario.perfil === 'AGENTE' ? 'Clientes' : 'Meu cadastro'}</h1>
+        <h1>{usuario.perfil === 'CLIENTE' ? 'Meu cadastro' : 'Clientes'}</h1>
         <p>
           Conta: {usuario.email} ·{' '}
-          {usuario.perfil === 'AGENTE' ? 'Agente' : 'Cliente'}
+          {{
+            CLIENTE: 'Cliente',
+            AGENTE: 'Agente',
+            ADMIN: 'Administrador',
+          }[usuario.perfil] ?? 'Usuário'}
         </p>
         <button className="botao-secundario botao-sair" type="button" onClick={encerrarSessao}>
           Sair
         </button>
       </header>
 
-      {usuario.perfil === 'AGENTE' && (
+      {usuario.perfil !== 'CLIENTE' && (
         <ClienteForm
           formulario={formulario}
           editando={Boolean(editandoId)}
@@ -344,7 +348,7 @@ function App() {
         clientes={clientes}
         carregando={carregandoClientes}
         removendoId={removendoId}
-        podeExcluir={usuario.perfil === 'AGENTE' || usuario.perfil === 'CLIENTE'}
+        podeExcluir
         onEdit={iniciarEdicao}
         onDelete={excluir}
       />
